@@ -91,6 +91,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * {@link KeyPairGeneratorSpi} backed by Android Keystore.
@@ -856,6 +857,13 @@ public abstract class AndroidKeyStoreKeyPairGeneratorSpi extends KeyPairGenerato
                 }
                 if (mKeymasterDigests != null) {
                     for (int d : mKeymasterDigests) params.digest.add(d);
+                }
+
+                if (mKeymasterAlgorithm == KeymasterDefs.KM_ALGORITHM_RSA
+                        && mKeymasterEncryptionPaddings != null && IntStream.of(mKeymasterEncryptionPaddings).anyMatch(p -> p == KeymasterDefs.KM_PAD_RSA_OAEP)) {
+                    params.rsaOaepMgfDigest.addAll(params.digest.isEmpty()
+                            ? List.of(KeymasterDefs.KM_DIGEST_SHA1)
+                            : params.digest);
                 }
 
                 if (mSpec.isDevicePropertiesAttestationIncluded()) {
